@@ -1,0 +1,1118 @@
+/**
+ * Delas pra Elas — site-fretes-1.js
+ * Parte do site, guardada como texto: o código da tela de Fretes — parte 1 de 3 do arquivo /fretes.js.
+ *
+ * Arquivo gerado por "npm run colar" (o texto de verdade fica nas pastas src/, app/ e site/ do projeto).
+ * Cole o arquivo INTEIRO, num arquivo com o nome site-fretes-1.js no editor do Cloudflare. Não precisa mudar nada nele.
+ *
+ * O texto de cada página fica entre crases. As barras invertidas que aparecem antes de crases e de ${ são só o jeito
+ * de escrever esse texto aqui dentro: o Worker entrega a página sem elas, igual ao arquivo da pasta site/.
+ * "etag" é o código de verificação da página inteira (/api/saude confere se o texto colado bate com ele).
+ */
+export default {
+  "/fretes.js": {
+    tipo: "text/javascript; charset=utf-8",
+    etag: "f85de7c1c3a1bdcf",
+    parte: 1,
+    de: 3,
+    corpo: `/* fretes.js — a tela de Fretes
+   ARQUIVO GERADO por "npm run site" a partir da pasta app/. Não edite aqui: o código-fonte comentado fica lá. */
+(() => {
+  // app/react-global.js
+  var R = window.React;
+  var h = R.createElement;
+  var {
+    useState,
+    useEffect,
+    useMemo,
+    useRef,
+    useCallback,
+    useReducer,
+    useLayoutEffect,
+    useContext,
+    Fragment,
+    Component,
+  } = R;
+
+  // app/react-dom-global.js
+  var { createRoot } = window.ReactDOM;
+
+  // app/estilos.js
+  var t = {
+    bg: "#FAF5F3",
+    surface: "#FFFFFF",
+    ink: "#2B1C28",
+    inkSoft: "#7A6874",
+    inkFaint: "#A89AA3",
+    line: "#EBDFDA",
+    rose: "#BE1450",
+    roseSoft: "#FBE8EF",
+    green: "#12695A",
+    greenSoft: "#E2F0EC",
+    amber: "#9C5B08",
+    amberSoft: "#FAEEDB",
+  };
+  var sans = '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  var display = '"Fraunces", Georgia, serif';
+  function carregarFontes() {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href =
+      "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap";
+    document.head.appendChild(link);
+  }
+  var S = {
+    screen: { minHeight: "100vh", background: t.bg, fontFamily: sans, color: t.ink },
+    frame: { maxWidth: 480, margin: "0 auto", minHeight: "100vh", background: t.bg, position: "relative" },
+    header: { padding: "16px 20px 0" },
+    brandRow: { display: "flex", justifyContent: "space-between", alignItems: "center" },
+    brand: { fontFamily: display, fontSize: 21, color: t.ink },
+    linkBtn: { background: "none", border: "none", color: t.inkSoft, fontSize: 14, padding: 6 },
+    tabs: { display: "flex", gap: 22, marginTop: 14, borderBottom: \`1px solid \${t.line}\` },
+    tab: {
+      background: "none",
+      border: "none",
+      padding: "8px 0 10px",
+      fontSize: 15,
+      color: t.inkSoft,
+      borderBottom: "2px solid transparent",
+      marginBottom: -1,
+    },
+    tabOn: { color: t.ink, borderBottomColor: t.rose, fontWeight: 500 },
+    dateRow: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 12px 0" },
+    arrow: { background: "none", border: "none", fontSize: 26, color: t.inkSoft, width: 44, height: 44, lineHeight: 1 },
+    dateTxt: {
+      fontSize: 14,
+      color: t.inkSoft,
+      background: "none",
+      border: "none",
+      padding: 4,
+      textDecoration: "underline",
+      textDecorationColor: t.line,
+      textUnderlineOffset: 4,
+    },
+    todayBtn: { background: "none", border: "none", color: t.rose, fontSize: 13, padding: "2px 0" },
+    mesRow: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 12px 4px" },
+    mesNome: { fontFamily: display, fontSize: 20, color: t.ink },
+    mesSub: { fontSize: 13, color: t.inkSoft, marginTop: 2 },
+    calGrid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(7, 1fr)",
+      gap: 4,
+      padding: "10px 14px 4px",
+    },
+    calSemana: { fontSize: 11, color: t.inkFaint, textAlign: "center", paddingBottom: 4 },
+    calDia: {
+      position: "relative",
+      aspectRatio: "1 / 1",
+      width: "100%",
+      background: "none",
+      border: "1px solid transparent",
+      borderRadius: 10,
+      fontSize: 15,
+      color: t.inkSoft,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 0,
+    },
+    calDiaLive: { background: t.surface, borderColor: t.line, color: t.ink, fontWeight: 500 },
+    calDiaHoje: { borderColor: t.inkFaint },
+    calDiaSel: { background: t.rose, borderColor: t.rose, color: "#fff", fontWeight: 500 },
+    calDiaFuturo: { color: "#D9CDD4" },
+    calPonto: {
+      position: "absolute",
+      bottom: 6,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: 4,
+      height: 4,
+      borderRadius: 4,
+    },
+    calDetalhe: { padding: "18px 20px 0", borderTop: \`1px solid \${t.line}\`, marginTop: 14 },
+    calDataSel: { fontSize: 14, color: t.inkSoft },
+    resumo: { padding: "10px 20px 20px", borderBottom: \`1px solid \${t.line}\` },
+    totalNum: { fontFamily: display, fontSize: 42, lineHeight: 1.05, letterSpacing: "-0.5px", color: t.ink },
+    metaRow: { display: "flex", gap: 18, marginTop: 10, flexWrap: "wrap" },
+    pendBar: {
+      marginTop: 14,
+      background: t.amberSoft,
+      color: t.amber,
+      padding: "9px 12px",
+      borderRadius: 8,
+      fontSize: 14,
+    },
+    list: { padding: "16px 20px 0" },
+    empty: { padding: "48px 8px", textAlign: "center" },
+    emptyTitle: { fontFamily: display, fontSize: 19, color: t.ink, margin: "0 0 8px" },
+    emptyTxt: { fontSize: 15, color: t.inkSoft, margin: 0, lineHeight: 1.5 },
+    card: {
+      background: t.surface,
+      borderRadius: 12,
+      border: \`1px solid \${t.line}\`,
+      marginBottom: 12,
+      overflow: "hidden",
+    },
+    cardHead: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      gap: 12,
+      padding: "14px 14px 10px",
+    },
+    cliNome: {
+      fontSize: 16,
+      fontWeight: 500,
+      color: t.ink,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    cliSub: { fontSize: 13, color: t.inkSoft, marginTop: 2 },
+    cliTotal: { fontFamily: display, fontSize: 19, color: t.ink },
+    badgeNova: {
+      display: "inline-block",
+      marginTop: 4,
+      background: t.roseSoft,
+      color: t.rose,
+      fontSize: 12,
+      padding: "2px 8px",
+      borderRadius: 20,
+    },
+    badgeAntiga: {
+      display: "inline-block",
+      marginTop: 4,
+      background: "#F2EDEF",
+      color: t.inkSoft,
+      fontSize: 12,
+      padding: "2px 8px",
+      borderRadius: 20,
+    },
+    row: { display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderTop: \`1px solid \${t.line}\` },
+    rowMain: {
+      flex: 1,
+      minWidth: 0,
+      display: "flex",
+      alignItems: "baseline",
+      gap: 8,
+      background: "none",
+      border: "none",
+      padding: 0,
+      textAlign: "left",
+    },
+    codigo: { fontSize: 13, color: t.inkFaint, minWidth: 22 },
+    peca: { fontSize: 15, color: t.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+    rowValor: { fontSize: 15, color: t.ink, flexShrink: 0 },
+    chipPago: {
+      background: t.greenSoft,
+      color: t.green,
+      border: "none",
+      fontSize: 12,
+      padding: "4px 9px",
+      borderRadius: 20,
+      flexShrink: 0,
+    },
+    chipPend: {
+      background: t.amberSoft,
+      color: t.amber,
+      border: "none",
+      fontSize: 12,
+      padding: "4px 9px",
+      borderRadius: 20,
+      flexShrink: 0,
+    },
+    dock: {
+      position: "fixed",
+      bottom: 0,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: "100%",
+      maxWidth: 480,
+      padding: "12px 20px 20px",
+      background: \`linear-gradient(to top, \${t.bg} 62%, rgba(250,245,243,0))\`,
+    },
+    cta: {
+      width: "100%",
+      background: t.rose,
+      color: "#fff",
+      border: "none",
+      borderRadius: 10,
+      padding: "15px 16px",
+      fontSize: 16,
+      fontWeight: 500,
+    },
+    ctaGhost: {
+      width: "100%",
+      background: "none",
+      color: t.inkSoft,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 10,
+      padding: "13px 16px",
+      fontSize: 15,
+      marginTop: 10,
+    },
+    label: { display: "block", fontSize: 13, color: t.inkSoft, marginBottom: 6 },
+    input: {
+      width: "100%",
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "13px 13px",
+      fontSize: 16,
+      color: t.ink,
+    },
+    okMark: { position: "absolute", right: 13, top: 14, color: t.green, fontSize: 16 },
+    sugBox: { background: t.surface, border: \`1px solid \${t.line}\`, borderRadius: 9, marginTop: 6, overflow: "hidden" },
+    sugItem: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      width: "100%",
+      background: "none",
+      border: "none",
+      borderBottom: \`1px solid \${t.line}\`,
+      padding: "12px 13px",
+      fontSize: 15,
+      color: t.ink,
+      textAlign: "left",
+    },
+    hintNova: { fontSize: 13, color: t.rose, margin: "8px 2px 0" },
+    erro: { fontSize: 14, color: t.rose, margin: "14px 0 0", lineHeight: 1.4 },
+    filaBox: { background: t.surface, border: \`1px solid \${t.line}\`, borderRadius: 9, overflow: "hidden" },
+    filaItem: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      padding: "10px 12px",
+      fontSize: 15,
+      color: t.ink,
+      borderBottom: \`1px solid \${t.line}\`,
+    },
+    filaPos: {
+      width: 20,
+      height: 20,
+      borderRadius: 20,
+      background: t.roseSoft,
+      color: t.rose,
+      fontSize: 12,
+      lineHeight: "20px",
+      textAlign: "center",
+      flexShrink: 0,
+    },
+    addFila: {
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "0 14px",
+      fontSize: 14,
+      color: t.ink,
+      flexShrink: 0,
+    },
+    filaTag: {
+      background: t.roseSoft,
+      color: t.rose,
+      fontSize: 11,
+      padding: "2px 6px",
+      borderRadius: 4,
+      flexShrink: 0,
+    },
+    passaBox: {
+      background: t.roseSoft,
+      borderRadius: 10,
+      padding: 14,
+      marginBottom: 18,
+    },
+    passaTxt: { fontSize: 14, color: t.ink, lineHeight: 1.45, marginBottom: 11 },
+    passaBtn: {
+      width: "100%",
+      background: t.rose,
+      color: "#fff",
+      border: "none",
+      borderRadius: 8,
+      padding: "12px",
+      fontSize: 15,
+      fontWeight: 500,
+    },
+    segOnEscopo: { background: t.roseSoft, borderColor: t.roseSoft, color: t.rose, fontWeight: 500 },
+    escopoInfo: { fontSize: 13, color: t.inkSoft, margin: "12px 2px 10px" },
+    cardExport: {
+      width: "100%",
+      background: "none",
+      border: "none",
+      borderTop: \`1px solid \${t.line}\`,
+      padding: "11px",
+      fontSize: 14,
+      color: t.rose,
+    },
+    exportTxt: {
+      width: "100%",
+      height: 200,
+      background: t.surface,
+      color: t.ink,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: 12,
+      fontSize: 13,
+      lineHeight: 1.6,
+      resize: "none",
+      fontFamily: sans,
+    },
+    fotoImg: {
+      width: "100%",
+      maxHeight: 260,
+      objectFit: "cover",
+      borderRadius: 9,
+      border: \`1px solid \${t.line}\`,
+      display: "block",
+    },
+    fotoAdd: {
+      display: "block",
+      width: "100%",
+      textAlign: "center",
+      background: t.surface,
+      border: \`1px dashed \${t.line}\`,
+      borderRadius: 9,
+      padding: "20px 12px",
+      fontSize: 15,
+      color: t.inkSoft,
+      cursor: "pointer",
+    },
+    fotoVazia: {
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "20px 12px",
+      fontSize: 15,
+      color: t.inkSoft,
+      textAlign: "center",
+    },
+    fotoTag: {
+      background: "#F2EDEF",
+      color: t.inkSoft,
+      fontSize: 11,
+      padding: "2px 6px",
+      borderRadius: 4,
+      flexShrink: 0,
+    },
+    histBox: {
+      background: t.roseSoft,
+      borderRadius: 10,
+      padding: 14,
+      marginBottom: 18,
+    },
+    segmento: { display: "flex", gap: 8 },
+    segBtn: {
+      flex: 1,
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "12px",
+      fontSize: 15,
+      color: t.inkSoft,
+    },
+    segOnPend: { background: t.amberSoft, borderColor: t.amberSoft, color: t.amber, fontWeight: 500 },
+    segOnPago: { background: t.greenSoft, borderColor: t.greenSoft, color: t.green, fontWeight: 500 },
+    overlay: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(43,28,40,0.42)",
+      display: "flex",
+      alignItems: "flex-end",
+      justifyContent: "center",
+      zIndex: 50,
+    },
+    sheet: {
+      width: "100%",
+      maxWidth: 480,
+      background: t.bg,
+      borderRadius: "16px 16px 0 0",
+      maxHeight: "92vh",
+      display: "flex",
+      flexDirection: "column",
+    },
+    sheetHead: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 10px" },
+    sheetTitle: { fontFamily: display, fontSize: 20, color: t.ink },
+    cliRow: {
+      width: "100%",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: 12,
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 12,
+      padding: "14px",
+      marginBottom: 10,
+    },
+    checkRow: {
+      display: "flex",
+      gap: 11,
+      alignItems: "flex-start",
+      width: "100%",
+      background: "none",
+      border: "none",
+      padding: "16px 0 0",
+      fontSize: 15,
+      color: t.ink,
+    },
+    checkBox: {
+      width: 22,
+      height: 22,
+      borderRadius: 6,
+      border: \`1.5px solid \${t.line}\`,
+      background: t.surface,
+      color: "#fff",
+      fontSize: 13,
+      lineHeight: "20px",
+      textAlign: "center",
+      flexShrink: 0,
+    },
+    checkOn: { background: t.rose, borderColor: t.rose },
+    checkHelp: { display: "block", fontSize: 13, color: t.inkSoft, marginTop: 3, lineHeight: 1.4 },
+    toast: {
+      position: "fixed",
+      bottom: 92,
+      left: "50%",
+      transform: "translateX(-50%)",
+      background: t.ink,
+      color: "#fff",
+      fontSize: 14,
+      padding: "10px 16px",
+      borderRadius: 8,
+      zIndex: 60,
+    },
+    /* conexão, conta e equipe */
+    faixa: {
+      margin: "12px 20px 0",
+      background: t.amberSoft,
+      color: t.amber,
+      padding: "9px 12px",
+      borderRadius: 8,
+      fontSize: 13,
+      lineHeight: 1.45,
+    },
+    faixaErro: { background: t.roseSoft, color: t.rose },
+    nota: { fontSize: 14, color: t.inkSoft, lineHeight: 1.55, margin: "0 0 14px" },
+    notaPequena: { fontSize: 13, color: t.inkSoft, lineHeight: 1.5, margin: "8px 2px 0" },
+    ok: { fontSize: 14, color: t.green, margin: "14px 0 0", lineHeight: 1.45 },
+    pessoa: { display: "flex", alignItems: "center", gap: 10, padding: "12px 0", borderBottom: \`1px solid \${t.line}\` },
+    pessoaEmail: {
+      flex: 1,
+      minWidth: 0,
+      fontSize: 15,
+      color: t.ink,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    pessoaPapel: {
+      fontSize: 12,
+      color: t.inkSoft,
+      background: "#F2EDEF",
+      padding: "2px 8px",
+      borderRadius: 20,
+      flexShrink: 0,
+    },
+    linkAcao: { background: "none", border: "none", color: t.rose, fontSize: 14, padding: 6, flexShrink: 0 },
+    botaoLink: {
+      display: "block",
+      width: "100%",
+      textAlign: "center",
+      textDecoration: "none",
+      background: "none",
+      color: t.inkSoft,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 10,
+      padding: "13px 16px",
+      fontSize: 15,
+      marginTop: 10,
+    },
+  };
+
+  // app/util.js
+  var norm = (s) =>
+    (s || "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/\\s+/g, " ");
+  var brl = (n) => (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  var preencher = (txt, vals) => String(txt || "").replace(/\\{(\\w+)\\}/g, (m, k) => (vals[k] !== void 0 ? vals[k] : m));
+
+  // app/fretes/base.js
+  var brlCentavos = (c) => brl((Number(c) || 0) / 100);
+  var lerNumero = (s) => {
+    if (typeof s === "number") return s;
+    let x = String(s || "")
+      .trim()
+      .replace(/[^\\d,.-]/g, "");
+    if (!x) return NaN;
+    if (x.includes(",")) x = x.replace(/\\./g, "").replace(",", ".");
+    return Number(x);
+  };
+  var soDigitos = (s) => String(s || "").replace(/\\D/g, "");
+  var num = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+  var pesoTexto = (kg) => {
+    const n = Number(kg);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    return n < 1 ? \`\${Math.round(n * 1e3)} g\` : \`\${num(n)} kg\`;
+  };
+  var dataHora = (ms) => {
+    if (!ms) return "";
+    const d = new Date(ms);
+    const dia = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return \`\${dia} às \${hora}\`;
+  };
+  var diaMes = (chave) => {
+    const [, m, d] = String(chave || "").split("-");
+    return d && m ? \`\${d}/\${m}\` : "";
+  };
+  var httpsOuVazio = (url) => {
+    try {
+      const u = new URL(String(url || ""));
+      return u.protocol === "https:" ? u.href : "";
+    } catch {
+      return "";
+    }
+  };
+  var waLink = (whatsapp, texto) => {
+    let d = soDigitos(whatsapp);
+    if (d.length === 10 || d.length === 11) d = \`55\${d}\`;
+    const base = d.length >= 12 ? \`https://wa.me/\${d}\` : "https://wa.me/";
+    return \`\${base}?text=\${encodeURIComponent(texto)}\`;
+  };
+  var CAIXAS_PADRAO = [
+    { id: "p", nome: "Pequena", altura: 6, largura: 20, comprimento: 25 },
+    { id: "m", nome: "Média", altura: 10, largura: 25, comprimento: 32 },
+    { id: "g", nome: "Grande", altura: 15, largura: 30, comprimento: 40 },
+  ];
+  var MENSAGEM_LINK_PADRAO =
+    "Oi {nome}! Seu pedido está separado. Abra o link, digite o seu CEP, escolha o frete e pague tudo de uma vez (Pix, cartão de crédito ou débito): {link}";
+  var REMETENTE_VAZIO = {
+    nome: "",
+    telefone: "",
+    email: "",
+    cep: "",
+    endereco: "",
+    numero: "",
+    complemento: "",
+    bairro: "",
+    cidade: "",
+    uf: "",
+  };
+  var CONFIG_FRETE_PADRAO = {
+    origemCep: "",
+    caixas: CAIXAS_PADRAO,
+    transportadoras: ["Correios", "Jadlog"],
+    mostrarOutras: false,
+    pixValidadeMin: 1440,
+    provedorPagamento: "asaas",
+    formaPagamento: "checkout",
+    parcelasMax: 3,
+    parcelasAPartirDe: 120,
+    siteUrl: "",
+    etiquetaPublica: true,
+    naoComercial: true,
+    valorDeclaradoPadrao: 50,
+    conteudoPadrao: "Roupas",
+    remetente: REMETENTE_VAZIO,
+    mensagemLink: MENSAGEM_LINK_PADRAO,
+  };
+  function configDoBanco(raw) {
+    const r = raw && typeof raw === "object" ? raw : {};
+    const caixas = Array.isArray(r.caixas) && r.caixas.length ? r.caixas.filter((c) => c && c.id) : CAIXAS_PADRAO;
+    return {
+      ...CONFIG_FRETE_PADRAO,
+      ...r,
+      caixas: caixas.length ? caixas : CAIXAS_PADRAO,
+      transportadoras:
+        Array.isArray(r.transportadoras) && r.transportadoras.length
+          ? r.transportadoras
+          : CONFIG_FRETE_PADRAO.transportadoras,
+      remetente: { ...REMETENTE_VAZIO, ...(r.remetente || {}) },
+      mensagemLink: r.mensagemLink || MENSAGEM_LINK_PADRAO,
+    };
+  }
+  var linkDoFrete = (config, token) => {
+    const base = (config.siteUrl || window.location.origin).replace(/\\/+$/, "");
+    return \`\${base}/f/\${token}\`;
+  };
+  var S2 = {
+    screen: { minHeight: "100vh", background: t.bg, fontFamily: sans, color: t.ink },
+    frame: {
+      maxWidth: 480,
+      margin: "0 auto",
+      minHeight: "100vh",
+      background: t.bg,
+      position: "relative",
+      paddingBottom: 110,
+    },
+    header: { padding: "16px 20px 0" },
+    brandRow: { display: "flex", justifyContent: "space-between", alignItems: "center" },
+    brand: { fontFamily: display, fontSize: 21, color: t.ink },
+    linkBtn: {
+      background: "none",
+      border: "none",
+      color: t.inkSoft,
+      fontSize: 14,
+      padding: 6,
+      fontFamily: "inherit",
+      cursor: "pointer",
+    },
+    linkRose: {
+      background: "none",
+      border: "none",
+      color: t.rose,
+      fontSize: 14,
+      padding: "6px 0",
+      fontFamily: "inherit",
+      cursor: "pointer",
+      textDecoration: "underline",
+      textUnderlineOffset: 3,
+    },
+    titulo: { fontFamily: display, fontSize: 28, lineHeight: 1.1, margin: "14px 0 2px", color: t.ink, fontWeight: 400 },
+    subtitulo: { fontSize: 14, color: t.inkSoft, margin: "0 0 4px" },
+    chips: { display: "flex", gap: 8, overflowX: "auto", padding: "14px 20px 2px", scrollbarWidth: "none" },
+    chip: {
+      flexShrink: 0,
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 20,
+      padding: "8px 13px",
+      fontSize: 14,
+      color: t.inkSoft,
+      fontFamily: "inherit",
+      cursor: "pointer",
+    },
+    chipOn: { background: t.roseSoft, borderColor: t.roseSoft, color: t.rose, fontWeight: 500 },
+    list: { padding: "14px 20px 0" },
+    empty: { padding: "48px 8px", textAlign: "center" },
+    emptyTitle: { fontFamily: display, fontSize: 19, color: t.ink, margin: "0 0 8px", fontWeight: 400 },
+    emptyTxt: { fontSize: 15, color: t.inkSoft, margin: 0, lineHeight: 1.5 },
+    card: {
+      display: "block",
+      width: "100%",
+      textAlign: "left",
+      background: t.surface,
+      borderRadius: 12,
+      border: \`1px solid \${t.line}\`,
+      marginBottom: 12,
+      padding: 14,
+      fontFamily: "inherit",
+      color: t.ink,
+      cursor: "pointer",
+    },
+    cardTop: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 },
+    cliNome: {
+      fontSize: 16,
+      fontWeight: 500,
+      color: t.ink,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    cliSub: { fontSize: 13, color: t.inkSoft, marginTop: 3, lineHeight: 1.4 },
+    preco: { fontFamily: display, fontSize: 19, color: t.ink, whiteSpace: "nowrap" },
+    chipStatus: { display: "inline-block", marginTop: 8, fontSize: 12, padding: "3px 9px", borderRadius: 20 },
+    alertaLinha: {
+      marginTop: 10,
+      background: t.roseSoft,
+      color: t.rose,
+      fontSize: 13,
+      lineHeight: 1.4,
+      padding: "8px 10px",
+      borderRadius: 8,
+    },
+    dock: {
+      position: "fixed",
+      bottom: 0,
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: "100%",
+      maxWidth: 480,
+      padding: "12px 20px 20px",
+      background: \`linear-gradient(to top, \${t.bg} 62%, rgba(250,245,243,0))\`,
+      zIndex: 20,
+    },
+    cta: {
+      width: "100%",
+      background: t.rose,
+      color: "#fff",
+      border: "none",
+      borderRadius: 10,
+      padding: "15px 16px",
+      fontSize: 16,
+      fontWeight: 500,
+      fontFamily: "inherit",
+      cursor: "pointer",
+      display: "block",
+      textAlign: "center",
+      textDecoration: "none",
+      boxSizing: "border-box",
+    },
+    ctaGhost: {
+      width: "100%",
+      background: "none",
+      color: t.inkSoft,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 10,
+      padding: "13px 16px",
+      fontSize: 15,
+      marginTop: 10,
+      fontFamily: "inherit",
+      cursor: "pointer",
+      display: "block",
+      textAlign: "center",
+      textDecoration: "none",
+      boxSizing: "border-box",
+    },
+    ctaVerde: {
+      width: "100%",
+      background: t.green,
+      color: "#fff",
+      border: "none",
+      borderRadius: 10,
+      padding: "15px 16px",
+      fontSize: 16,
+      fontWeight: 500,
+      fontFamily: "inherit",
+      cursor: "pointer",
+      display: "block",
+      textAlign: "center",
+      textDecoration: "none",
+      boxSizing: "border-box",
+    },
+    label: { display: "block", fontSize: 13, color: t.inkSoft, marginBottom: 6, marginTop: 16 },
+    input: {
+      width: "100%",
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "13px 13px",
+      fontSize: 16,
+      color: t.ink,
+      fontFamily: "inherit",
+      boxSizing: "border-box",
+    },
+    textarea: {
+      width: "100%",
+      background: t.surface,
+      color: t.ink,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: 12,
+      fontSize: 14,
+      lineHeight: 1.5,
+      resize: "vertical",
+      fontFamily: "inherit",
+      boxSizing: "border-box",
+    },
+    ajuda: { fontSize: 13, color: t.inkSoft, lineHeight: 1.5, margin: "6px 2px 0" },
+    erro: { fontSize: 14, color: t.rose, margin: "14px 0 0", lineHeight: 1.4 },
+    sugBox: { background: t.surface, border: \`1px solid \${t.line}\`, borderRadius: 9, marginTop: 6, overflow: "hidden" },
+    sugItem: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      width: "100%",
+      background: "none",
+      border: "none",
+      borderBottom: \`1px solid \${t.line}\`,
+      padding: "12px 13px",
+      fontSize: 15,
+      color: t.ink,
+      textAlign: "left",
+      fontFamily: "inherit",
+      cursor: "pointer",
+    },
+    segmento: { display: "flex", gap: 8, flexWrap: "wrap" },
+    segBtn: {
+      flex: "1 1 0",
+      minWidth: 90,
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 9,
+      padding: "11px 8px",
+      fontSize: 14,
+      color: t.inkSoft,
+      fontFamily: "inherit",
+      cursor: "pointer",
+      textAlign: "center",
+      lineHeight: 1.3,
+    },
+    segOn: { background: t.roseSoft, borderColor: t.roseSoft, color: t.rose, fontWeight: 500 },
+    dica: {
+      background: t.surface,
+      border: \`1px solid \${t.line}\`,
+      borderRadius: 20,
+      padding: "6px 11px",
+      fontSize: 13,
+      color: t.inkSoft,
+      fontFamily: "inherit",
+      cursor: "pointer",
+    },
+    overlay: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(43,28,40,0.42)",
+      display: "flex",
+      alignItems: "flex-end",
+      justifyContent: "center",
+      zIndex: 50,
+    },
+    sheet: {
+      width: "100%",
+      maxWidth: 480,
+      background: t.bg,
+      borderRadius: "16px 16px 0 0",
+      maxHeight: "92vh",
+      display: "flex",
+      flexDirection: "column",
+    },
+    sheetHead: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px 10px" },
+    sheetTitle: { fontFamily: display, fontSize: 20, color: t.ink },
+    sheetBody: { padding: "4px 20px 24px", overflowY: "auto" },
+    bloco: { background: t.surface, border: \`1px solid \${t.line}\`, borderRadius: 12, padding: 14, marginTop: 14 },
+    blocoTitulo: { fontSize: 12, letterSpacing: 0.6, textTransform: "uppercase", color: t.inkFaint, margin: "0 0 8px" },
+    linha: { display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15, padding: "5px 0", color: t.ink },
+    linhaRot: { color: t.inkSoft },
+    caixaAviso: {
+      background: t.amberSoft,
+      color: t.amber,
+      fontSize: 14,
+      lineHeight: 1.45,
+      padding: "11px 13px",
+      borderRadius: 9,
+      marginTop: 14,
+    },
+    caixaErro: {
+      background: t.roseSoft,
+      color: t.rose,
+      fontSize: 14,
+      lineHeight: 1.45,
+      padding: "11px 13px",
+      borderRadius: 9,
+      marginTop: 14,
+    },
+    caixaOk: {
+      background: t.greenSoft,
+      color: t.green,
+      fontSize: 14,
+      lineHeight: 1.45,
+      padding: "11px 13px",
+      borderRadius: 9,
+      marginTop: 14,
+    },
+    codigoLinha: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 10,
+      background: "#F2EDEF",
+      borderRadius: 9,
+      padding: "10px 12px",
+      marginTop: 8,
+    },
+    codigoTxt: { fontSize: 14, wordBreak: "break-all", color: t.ink, flex: 1, minWidth: 0 },
+    toast: {
+      position: "fixed",
+      bottom: 92,
+      left: "50%",
+      transform: "translateX(-50%)",
+      background: t.ink,
+      color: "#fff",
+      fontSize: 14,
+      padding: "10px 16px",
+      borderRadius: 8,
+      zIndex: 60,
+      maxWidth: "calc(100% - 40px)",
+      textAlign: "center",
+    },
+    toastPago: { background: t.green },
+  };
+
+  // app/fretes/dados.js
+  var ErroDaApi = class extends Error {
+    constructor(mensagem, { status = 0, codigo = "" } = {}) {
+      super(mensagem);
+      this.name = "ErroDaApi";
+      this.status = status;
+      this.codigo = codigo;
+    }
+    /** O login não vale mais (nunca entrou ou a sessão acabou). */
+    get semLogin() {
+      return this.status === 401;
+    }
+  };
+  var PRAZO_PADRAO_MS = 13e4;
+  async function pedir(metodo, caminho, corpo, prazoMs = PRAZO_PADRAO_MS) {
+    const controle = new AbortController();
+    const relogio = setTimeout(() => controle.abort(), prazoMs);
+    let resposta;
+    let texto;
+    try {
+      resposta = await fetch(caminho, {
+        method: metodo,
+        headers: corpo === void 0 ? {} : { "Content-Type": "application/json" },
+        body: corpo === void 0 ? void 0 : JSON.stringify(corpo),
+        credentials: "same-origin",
+        signal: controle.signal,
+      });
+      texto = await resposta.text();
+    } catch (e) {
+      const demorou = e && e.name === "AbortError";
+      throw new ErroDaApi(
+        demorou
+          ? "O servidor demorou demais para responder. Confira na lista se deu certo antes de tentar de novo."
+          : "Sem conexão com o servidor. Confira a internet e tente de novo.",
+        { codigo: demorou ? "demorou" : "sem_rede" },
+      );
+    } finally {
+      clearTimeout(relogio);
+    }
+    let json = null;
+    try {
+      json = JSON.parse(texto);
+    } catch {
+      json = null;
+    }
+    if (resposta.ok && json) return json;
+    const doServidor = json && typeof json.erro === "string" ? json.erro : "";
+    const codigo = (json && typeof json.codigo === "string" && json.codigo) || "";
+    if (resposta.status === 401)
+      throw new ErroDaApi("Sua sessão acabou. Entre de novo no app da live.", {
+        status: 401,
+        codigo: "nao_autenticado",
+      });
+    if (resposta.status === 429)
+      throw new ErroDaApi(doServidor || "Muitos pedidos seguidos. Espere um pouco e tente de novo.", {
+        status: 429,
+        codigo,
+      });
+    if (resposta.status >= 500)
+      throw new ErroDaApi(doServidor || "O servidor teve um problema agora. Tente de novo em instantes.", {
+        status: resposta.status,
+        codigo,
+      });
+    throw new ErroDaApi(doServidor || "Não deu certo. Tente de novo.", { status: resposta.status, codigo });
+  }
+  async function chamar(comando, dados) {
+    const r = await pedir("POST", \`/api/admin/\${encodeURIComponent(comando)}\`, dados || {});
+    return Object.prototype.hasOwnProperty.call(r, "data") ? r.data : null;
+  }
+  var quemSou = () => pedir("GET", "/api/auth/eu", void 0, 2e4);
+  function aplicar(mapa, resposta, colecao) {
+    if (resposta.reiniciar) mapa.clear();
+    for (const m of resposta.mudancas || []) {
+      if (m.c !== colecao) continue;
+      if (m.a) mapa.delete(m.i);
+      else mapa.set(m.i, { ...m.d, id: m.i });
+    }
+    return resposta.ate;
+  }
+  async function listarClientes() {
+    const mapa = /* @__PURE__ */ new Map();
+    let desde = 0;
+    for (let volta = 0; volta < 40; volta += 1) {
+      const r = await pedir("GET", \`/api/app/estado?desde=\${desde}&c=clientes\`, void 0, 3e4);
+      desde = aplicar(mapa, r, "clientes");
+      if (r.completo) break;
+    }
+    return [...mapa.values()];
+  }
+  var INTERVALO_VISIVEL_MS = 6e3;
+  var INTERVALO_ESCONDIDA_MS = 6e4;
+  var INTERVALO_MAXIMO_MS = 6e4;
+  function acompanharFretes({
+    aoAtualizar,
+    aoFalhar,
+    aoPerderLogin,
+    documento = globalThis.document,
+    janela = globalThis.window,
+  }) {
+    const mapa = /* @__PURE__ */ new Map();
+    let posicao = 0;
+    let primeira = true;
+    let rodando = true;
+    let falhasSeguidas = 0;
+    let relogio = null;
+    let andamento = null;
+    const ordenada = () => [...mapa.values()].sort((a, b) => (Number(b.criadoEm) || 0) - (Number(a.criadoEm) || 0));
+    async function conferir() {
+      let mudou = primeira || falhasSeguidas > 0;
+      try {
+        for (let volta = 0; volta < 20; volta += 1) {
+          const r = await chamar("listarFretes", { desde: posicao });
+          const antes = mapa.size;
+          posicao = aplicar(mapa, r, "fretes");
+          if (r.reiniciar || (r.mudancas || []).some((m) => m.c === "fretes") || mapa.size !== antes) mudou = true;
+          if (r.completo) break;
+        }
+        falhasSeguidas = 0;
+        primeira = false;
+        if (mudou && rodando) aoAtualizar(ordenada());
+      } catch (e) {
+        if (!rodando) return;
+        if (e instanceof ErroDaApi && e.semLogin) {
+          parar();
+          aoPerderLogin();
+          return;
+        }
+        falhasSeguidas += 1;
+        aoFalhar(e instanceof ErroDaApi ? e : new ErroDaApi("Não consegui atualizar a lista agora."));
+      }
+    }
+    const intervalo = () => {
+      if (falhasSeguidas > 0) return Math.min(INTERVALO_MAXIMO_MS, INTERVALO_VISIVEL_MS * 2 ** (falhasSeguidas - 1));
+      return documento && documento.visibilityState === "hidden" ? INTERVALO_ESCONDIDA_MS : INTERVALO_VISIVEL_MS;
+    };
+    function agendar(ms) {
+      clearTimeout(relogio);
+      if (rodando) relogio = setTimeout(ciclo, ms);
+    }
+    async function ciclo() {
+      if (!andamento) {
+        andamento = conferir().finally(() => {
+          andamento = null;
+        });
+      }
+      await andamento;
+      agendar(intervalo());
+    }
+    function conferirAgora() {
+      if (rodando) {
+        clearTimeout(relogio);
+        ciclo();
+      }
+    }
+    const aoVoltar = () => {
+      if (!documento || documento.visibilityState !== "hidden") {
+        falhasSeguidas = 0;
+        conferirAgora();
+      }
+    };
+    function parar() {
+      rodando = false;
+      clearTimeout(relogio);
+      if (janela) {
+        janela.removeEventListener("online", aoVoltar);
+        janela.removeEventListener("focus", aoVoltar);
+      }
+      if (documento) documento.removeEventListener("visibilitychange", aoVoltar);
+    }
+    if (janela) {
+      janela.addEventListener("online", aoVoltar);
+      janela.addEventListener("focus", aoVoltar);
+    }
+    if (documento) documento.addEventListener("visibilitychange", aoVoltar);
+    ciclo();
+    return { parar, conferirAgora };
+  }
+
+  // app/fretes/componentes.jsx
+  function Folha({ titulo, onClose, children }) {
+`,
+  },
+};

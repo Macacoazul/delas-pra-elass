@@ -1,0 +1,1118 @@
+/**
+ * Delas pra Elas — site-fretes-2.js
+ * Parte do site, guardada como texto: o código da tela de Fretes — parte 2 de 3 do arquivo /fretes.js.
+ *
+ * Arquivo gerado por "npm run colar" (o texto de verdade fica nas pastas src/, app/ e site/ do projeto).
+ * Cole o arquivo INTEIRO, num arquivo com o nome site-fretes-2.js no editor do Cloudflare. Não precisa mudar nada nele.
+ *
+ * O texto de cada página fica entre crases. As barras invertidas que aparecem antes de crases e de ${ são só o jeito
+ * de escrever esse texto aqui dentro: o Worker entrega a página sem elas, igual ao arquivo da pasta site/.
+ * "etag" é o código de verificação da página inteira (/api/saude confere se o texto colado bate com ele).
+ */
+export default {
+  "/fretes.js": {
+    tipo: "text/javascript; charset=utf-8",
+    etag: "f85de7c1c3a1bdcf",
+    parte: 2,
+    de: 3,
+    corpo: `    return h(
+      "div",
+      { style: S2.overlay, onClick: onClose },
+      h(
+        "div",
+        {
+          style: S2.sheet,
+          onClick: (e) => e.stopPropagation(),
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-label": titulo,
+        },
+        h(
+          "div",
+          { style: S2.sheetHead },
+          h("span", { style: S2.sheetTitle }, titulo),
+          h("button", { style: S2.linkBtn, onClick: onClose }, "Fechar"),
+        ),
+        h("div", { style: S2.sheetBody }, children),
+      ),
+    );
+  }
+  async function copiarTexto(texto) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      }
+    } catch {}
+    try {
+      const a = document.createElement("textarea");
+      a.value = texto;
+      a.setAttribute("readonly", "");
+      a.style.position = "fixed";
+      a.style.opacity = "0";
+      document.body.appendChild(a);
+      a.select();
+      const ok = document.execCommand("copy");
+      a.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+  function LinhaCopiavel({ texto, rotulo = "Copiar", onCopiado }) {
+    return h(
+      "div",
+      { style: S2.codigoLinha },
+      h("span", { style: S2.codigoTxt }, texto),
+      h(
+        "button",
+        {
+          style: S2.linkRose,
+          onClick: async () => onCopiado(await copiarTexto(texto)),
+        },
+        rotulo,
+      ),
+    );
+  }
+  function ChipStatus({ cor, children }) {
+    const cores = {
+      amber: { background: t.amberSoft, color: t.amber },
+      green: { background: t.greenSoft, color: t.green },
+      rose: { background: t.roseSoft, color: t.rose },
+      neutral: { background: "#F2EDEF", color: t.inkSoft },
+    };
+    return h("span", { style: { ...S2.chipStatus, ...(cores[cor] || cores.neutral) } }, children);
+  }
+  function BotaoAcao({ estilo = S2.cta, ocupado, rotulo, rotuloOcupado, onClick, desabilitado }) {
+    return h(
+      "button",
+      {
+        style: { ...estilo, opacity: ocupado || desabilitado ? 0.6 : 1 },
+        disabled: ocupado || desabilitado,
+        onClick,
+      },
+      ocupado ? rotuloOcupado || "Aguarde…" : rotulo,
+    );
+  }
+  function ConfirmarDuplo({ rotulo, rotuloConfirma, onConfirma, ocupado }) {
+    const [pedindo, setPedindo] = useState(false);
+    if (!pedindo) {
+      return h("button", { style: S2.ctaGhost, onClick: () => setPedindo(true) }, rotulo);
+    }
+    return h(
+      "div",
+      { style: S2.caixaErro },
+      h("div", { style: { marginBottom: 10 } }, rotuloConfirma),
+      h(
+        "div",
+        { style: { display: "flex", gap: 8 } },
+        h(
+          "button",
+          {
+            style: { ...S2.ctaGhost, marginTop: 0, flex: 1, background: t.surface },
+            onClick: () => setPedindo(false),
+            disabled: ocupado,
+          },
+          "Voltar",
+        ),
+        h(
+          "button",
+          {
+            style: { ...S2.cta, flex: 1, padding: "13px 10px", fontSize: 15, opacity: ocupado ? 0.6 : 1 },
+            disabled: ocupado,
+            onClick: onConfirma,
+          },
+          ocupado ? "Aguarde…" : "Sim, cancelar",
+        ),
+      ),
+    );
+  }
+
+  // app/fretes/ajustes.jsx
+  var mascaraCep = (v) => {
+    const d = soDigitos(v).slice(0, 8);
+    return d.length > 5 ? \`\${d.slice(0, 5)}-\${d.slice(5)}\` : d;
+  };
+  var paraCampo = (n) => String(n === void 0 || n === null ? "" : n).replace(".", ",");
+  var HORAS_PIX = [
+    [60, "1 hora"],
+    [360, "6 horas"],
+    [720, "12 horas"],
+    [1440, "24 horas (recomendado)"],
+    [2880, "2 dias"],
+    [4320, "3 dias"],
+  ];
+  var SITE_OK =
+    /^(https:\\/\\/[A-Za-z0-9.-]+|http:\\/\\/(localhost|127\\.0\\.0\\.1|192\\.168\\.\\d{1,3}\\.\\d{1,3}|10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|172\\.(1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}))(:\\d+)?$/;
+  function Campo({ rotulo, ajuda, children }) {
+    return h(
+      Fragment,
+      null,
+      h("label", { style: S2.label }, rotulo),
+      children,
+      ajuda && h("p", { style: S2.ajuda }, ajuda),
+    );
+  }
+  function Interruptor({ ligado, onMudar, titulo, ajuda }) {
+    return h(
+      "button",
+      {
+        style: {
+          display: "flex",
+          gap: 11,
+          alignItems: "flex-start",
+          width: "100%",
+          background: "none",
+          border: "none",
+          padding: "16px 0 0",
+          fontSize: 15,
+          color: t.ink,
+          textAlign: "left",
+          fontFamily: "inherit",
+        },
+        onClick: () => onMudar(!ligado),
+        role: "switch",
+        "aria-checked": ligado,
+      },
+      h(
+        "span",
+        {
+          style: {
+            width: 22,
+            height: 22,
+            borderRadius: 6,
+            border: \`1.5px solid \${ligado ? t.rose : t.line}\`,
+            background: ligado ? t.rose : t.surface,
+            color: "#fff",
+            fontSize: 13,
+            lineHeight: "20px",
+            textAlign: "center",
+            flexShrink: 0,
+          },
+        },
+        ligado ? "✓" : "",
+      ),
+      h(
+        "span",
+        null,
+        titulo,
+        ajuda &&
+          h(
+            "span",
+            { style: { display: "block", fontSize: 13, color: t.inkSoft, marginTop: 3, lineHeight: 1.4 } },
+            ajuda,
+          ),
+      ),
+    );
+  }
+  function SheetAjustes({ config, onClose, onFlash, onSalvo, aoPerderLogin }) {
+    const [d, setD] = useState(() => ({
+      origemCep: mascaraCep(config.origemCep),
+      caixas: config.caixas.map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        altura: paraCampo(c.altura),
+        largura: paraCampo(c.largura),
+        comprimento: paraCampo(c.comprimento),
+      })),
+      transportadoras: config.transportadoras.join(", "),
+      mostrarOutras: !!config.mostrarOutras,
+      pixMin: config.pixValidadeMin,
+      provedorPagamento: config.provedorPagamento === "mercadopago" ? "mercadopago" : "asaas",
+      formaPagamento: config.formaPagamento === "pix" ? "pix" : "checkout",
+      parcelasMax: String(config.parcelasMax || 3),
+      parcelasAPartirDe: paraCampo(config.parcelasAPartirDe === void 0 ? 120 : config.parcelasAPartirDe),
+      siteUrl: config.siteUrl || "",
+      etiquetaPublica: config.etiquetaPublica !== false,
+      naoComercial: config.naoComercial !== false,
+      valorDeclaradoPadrao: paraCampo(config.valorDeclaradoPadrao),
+      conteudoPadrao: config.conteudoPadrao || "",
+      remetente: { ...config.remetente },
+      mensagemLink: config.mensagemLink || MENSAGEM_LINK_PADRAO,
+    }));
+    const [erro, setErro] = useState("");
+    const [salvando, setSalvando] = useState(false);
+    const mudar = (campo, valor) => {
+      setD((x) => ({ ...x, [campo]: valor }));
+      setErro("");
+    };
+    const mudarRem = (campo, valor) => {
+      setD((x) => ({ ...x, remetente: { ...x.remetente, [campo]: valor } }));
+      setErro("");
+    };
+    const mudarCaixa = (i, campo, valor) => {
+      setD((x) => ({ ...x, caixas: x.caixas.map((c, k) => (k === i ? { ...c, [campo]: valor } : c)) }));
+      setErro("");
+    };
+    const novaCaixa = () => {
+      setD((x) => ({
+        ...x,
+        caixas: [
+          ...x.caixas,
+          {
+            id: \`c\${Date.now().toString(36)}\`,
+            nome: \`Caixa \${x.caixas.length + 1}\`,
+            altura: "",
+            largura: "",
+            comprimento: "",
+          },
+        ],
+      }));
+    };
+    const tirarCaixa = (i) => {
+      setD((x) => (x.caixas.length <= 1 ? x : { ...x, caixas: x.caixas.filter((_, k) => k !== i) }));
+    };
+    const opcoesPix = HORAS_PIX.some((h2) => h2[0] === d.pixMin)
+      ? HORAS_PIX
+      : [...HORAS_PIX, [d.pixMin, \`\${Math.round(d.pixMin / 60)} horas\`]].sort((a, b) => a[0] - b[0]);
+    const faltaParaEtiqueta = [
+      ["nome", "nome"],
+      ["telefone", "telefone"],
+      ["email", "e-mail"],
+      ["cep", "CEP"],
+      ["endereco", "rua"],
+      ["numero", "número"],
+      ["bairro", "bairro"],
+      ["cidade", "cidade"],
+      ["uf", "estado"],
+    ]
+      .filter(([k]) => {
+        const v = String(d.remetente[k] || "");
+        if (k === "cep") return soDigitos(v).length !== 8;
+        if (k === "telefone") return ![10, 11].includes(soDigitos(v).length);
+        return !v.trim();
+      })
+      .map(([, nome]) => nome);
+    const salvar = async () => {
+      const cep = soDigitos(d.origemCep);
+      if (cep && cep.length !== 8) return setErro("O CEP de origem precisa ter 8 números.");
+      const caixas = [];
+      for (let i = 0; i < d.caixas.length; i += 1) {
+        const c = d.caixas[i];
+        const altura = lerNumero(c.altura);
+        const largura = lerNumero(c.largura);
+        const comprimento = lerNumero(c.comprimento);
+        const medidasOk = [altura, largura, comprimento].every((n) => Number.isFinite(n) && n >= 0.5 && n <= 105);
+        if (!medidasOk) return setErro(\`Caixa “\${c.nome || i + 1}”: confira as medidas (cada uma entre 0,5 e 105 cm).\`);
+        caixas.push({ id: c.id, nome: (c.nome || "").trim() || \`Caixa \${i + 1}\`, altura, largura, comprimento });
+      }
+      const transportadoras = d.transportadoras
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!transportadoras.length) return setErro("Escreva ao menos uma transportadora (ex.: Correios, Jadlog).");
+      const site = d.siteUrl.trim().replace(/\\/+$/, "");
+      if (site && !SITE_OK.test(site))
+        return setErro(
+          "O endereço do site deve começar com https:// e não ter nada depois do nome (ex.: https://delas-fretes.seu-usuario.workers.dev). Só para teste no seu computador vale http://localhost:8787.",
+        );
+      const declarado = lerNumero(d.valorDeclaradoPadrao);
+      if (!Number.isFinite(declarado) || declarado < 1 || declarado > 1e4)
+        return setErro("O valor declarado padrão deve ficar entre R$ 1 e R$ 10.000.");
+      const r = d.remetente;
+      const uf = String(r.uf || "")
+        .toUpperCase()
+        .replace(/[^A-Z]/g, "")
+        .slice(0, 2);
+      const payload = {
+        origemCep: cep,
+        caixas,
+        transportadoras,
+        mostrarOutras: d.mostrarOutras,
+        pixValidadeMin: d.pixMin,
+        provedorPagamento: d.provedorPagamento,
+        formaPagamento: d.formaPagamento,
+        parcelasMax: Number(d.parcelasMax),
+        parcelasAPartirDe: lerNumero(d.parcelasAPartirDe),
+        siteUrl: site,
+        etiquetaPublica: d.etiquetaPublica,
+        naoComercial: d.naoComercial,
+        valorDeclaradoPadrao: declarado,
+        conteudoPadrao: d.conteudoPadrao.trim() || "Roupas",
+        remetente: {
+          nome: (r.nome || "").trim(),
+          telefone: soDigitos(r.telefone),
+          email: (r.email || "").trim(),
+          cep: soDigitos(r.cep),
+          endereco: (r.endereco || "").trim(),
+          numero: (r.numero || "").trim(),
+          complemento: (r.complemento || "").trim(),
+          bairro: (r.bairro || "").trim(),
+          cidade: (r.cidade || "").trim(),
+          uf,
+        },
+        mensagemLink: d.mensagemLink.trim() || MENSAGEM_LINK_PADRAO,
+      };
+      setSalvando(true);
+      try {
+        onSalvo(await chamar("salvarAjustes", payload));
+        onFlash("Ajustes salvos");
+        onClose();
+      } catch (e) {
+        if (e.semLogin) return aoPerderLogin();
+        setErro(e.message);
+      }
+      setSalvando(false);
+    };
+    return h(
+      Folha,
+      { titulo: "Ajustes dos fretes", onClose },
+      h(
+        Campo,
+        { rotulo: "CEP de onde você envia", ajuda: "O frete é calculado a partir deste CEP até o CEP da cliente." },
+        h("input", {
+          style: S2.input,
+          inputMode: "numeric",
+          placeholder: "00000-000",
+          value: d.origemCep,
+          onChange: (e) => mudar("origemCep", mascaraCep(e.target.value)),
+        }),
+      ),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Caixas (medidas fixas)"),
+        h(
+          "p",
+          { style: { ...S2.ajuda, margin: "0 0 8px" } },
+          "Na hora de criar o frete você escolhe uma destas e digita só o peso.",
+        ),
+        d.caixas.map((c, i) =>
+          h(
+            "div",
+            {
+              key: c.id,
+              style: { borderTop: i ? \`1px solid \${t.line}\` : "none", paddingTop: i ? 12 : 0, marginTop: i ? 12 : 0 },
+            },
+            h("input", {
+              style: S2.input,
+              value: c.nome,
+              placeholder: "Nome da caixa",
+              onChange: (e) => mudarCaixa(i, "nome", e.target.value),
+              "aria-label": \`Nome da caixa \${i + 1}\`,
+            }),
+            h(
+              "div",
+              { style: { display: "flex", gap: 8, marginTop: 8 } },
+              [
+                ["comprimento", "Comprim. (cm)"],
+                ["largura", "Largura (cm)"],
+                ["altura", "Altura (cm)"],
+              ].map(([campo, rot]) =>
+                h(
+                  "div",
+                  { key: campo, style: { flex: 1, minWidth: 0 } },
+                  h("div", { style: { fontSize: 12, color: t.inkSoft, marginBottom: 4 } }, rot),
+                  h("input", {
+                    style: { ...S2.input, padding: "11px 10px" },
+                    inputMode: "decimal",
+                    value: c[campo],
+                    onChange: (e) => mudarCaixa(i, campo, e.target.value),
+                    "aria-label": \`\${rot} da caixa \${i + 1}\`,
+                  }),
+                ),
+              ),
+            ),
+            d.caixas.length > 1 &&
+              h(
+                "button",
+                { style: { ...S2.linkBtn, color: t.rose, paddingLeft: 0 }, onClick: () => tirarCaixa(i) },
+                "Remover esta caixa",
+              ),
+          ),
+        ),
+        h("button", { style: { ...S2.ctaGhost, marginTop: 14 }, onClick: novaCaixa }, "Adicionar caixa"),
+        h(
+          "button",
+          {
+            style: { ...S2.linkBtn, paddingLeft: 0 },
+            onClick: () =>
+              setD((x) => ({
+                ...x,
+                caixas: CAIXAS_PADRAO.map((c) => ({
+                  id: c.id,
+                  nome: c.nome,
+                  altura: paraCampo(c.altura),
+                  largura: paraCampo(c.largura),
+                  comprimento: paraCampo(c.comprimento),
+                })),
+              })),
+          },
+          "Voltar às caixas de exemplo",
+        ),
+      ),
+      h(
+        Campo,
+        {
+          rotulo: "Transportadoras mostradas à cliente",
+          ajuda: "Separe por vírgula. Fica só o que você usa; normalmente Correios e Jadlog.",
+        },
+        h("input", {
+          style: S2.input,
+          value: d.transportadoras,
+          onChange: (e) => mudar("transportadoras", e.target.value),
+        }),
+      ),
+      h(Interruptor, {
+        ligado: d.mostrarOutras,
+        onMudar: (v) => mudar("mostrarOutras", v),
+        titulo: "Mostrar também outras transportadoras",
+        ajuda: "Se desligado, só aparecem as de cima.",
+      }),
+      h(
+        Campo,
+        {
+          rotulo: "Quem recebe o pagamento",
+          ajuda:
+            "Asaas: a cliente abre a fatura do Asaas e escolhe Pix, cartão de crédito ou débito; as peças podem ir junto com o frete. Mercado Pago: a versão anterior (Pix ou página do Mercado Pago). Links já enviados continuam no provedor em que foram criados.",
+        },
+        h(
+          "div",
+          { style: S2.segmento, role: "group", "aria-label": "Quem recebe o pagamento" },
+          [
+            ["asaas", "Asaas"],
+            ["mercadopago", "Mercado Pago"],
+          ].map(([v, nome]) =>
+            h(
+              "button",
+              {
+                key: v,
+                style: { ...S2.segBtn, ...(d.provedorPagamento === v ? S2.segOn : {}) },
+                onClick: () => mudar("provedorPagamento", v),
+                "aria-pressed": d.provedorPagamento === v,
+              },
+              nome,
+            ),
+          ),
+        ),
+      ),
+      d.provedorPagamento === "mercadopago" &&
+        h(
+          Fragment,
+          null,
+          h(
+            Campo,
+            {
+              rotulo: "Como a cliente paga",
+              ajuda:
+                "Página do Mercado Pago: a cliente escolhe Pix, cartão de crédito (à vista ou parcelado) ou débito, e pode pagar as peças junto com o frete. Só Pix: cobra apenas o frete, com o QR Code aqui no link. Links com peças sempre usam a página do Mercado Pago.",
+            },
+            h(
+              "div",
+              { style: S2.segmento, role: "group", "aria-label": "Como a cliente paga" },
+              [
+                ["checkout", "Pix, crédito e débito"],
+                ["pix", "Só Pix (só frete)"],
+              ].map(([v, nome]) =>
+                h(
+                  "button",
+                  {
+                    key: v,
+                    style: { ...S2.segBtn, ...(d.formaPagamento === v ? S2.segOn : {}) },
+                    onClick: () => mudar("formaPagamento", v),
+                    "aria-pressed": d.formaPagamento === v,
+                  },
+                  nome,
+                ),
+              ),
+            ),
+          ),
+          h(
+            Campo,
+            {
+              rotulo: "Parcelas no cartão de crédito (até)",
+              ajuda:
+                "Para parcelar SEM acréscimo para a cliente, ative “parcelamento sem juros” na sua conta do Mercado Pago (você escolhe quantas vezes). Aqui você só limita o máximo que a página oferece.",
+            },
+            h(
+              "select",
+              { style: S2.input, value: d.parcelasMax, onChange: (e) => mudar("parcelasMax", e.target.value) },
+              [1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) =>
+                h("option", { key: n, value: String(n) }, n === 1 ? "Só à vista" : \`\${n}x\`),
+              ),
+            ),
+          ),
+          h(
+            Campo,
+            {
+              rotulo: "Parcelar só a partir de (R$)",
+              ajuda: "Abaixo desse total do pedido a página oferece apenas pagamento à vista. Exemplo: 120.",
+            },
+            h("input", {
+              style: S2.input,
+              inputMode: "decimal",
+              value: d.parcelasAPartirDe,
+              onChange: (e) => mudar("parcelasAPartirDe", e.target.value),
+            }),
+          ),
+        ),
+      d.provedorPagamento === "asaas" &&
+        h(
+          "p",
+          { style: S2.ajuda },
+          "No Asaas, as formas de pagamento e o parcelamento no cartão seguem o que estiver habilitado na sua conta do Asaas; esta tela não controla as parcelas. O link vale até o fim do dia do vencimento (o Asaas trabalha com dias).",
+        ),
+      h(
+        Campo,
+        {
+          rotulo: "Quanto tempo o link de pagamento fica valendo",
+          ajuda: "Depois disso a cliente gera outro pagamento pelo mesmo link.",
+        },
+        h(
+          "select",
+          { style: S2.input, value: d.pixMin, onChange: (e) => mudar("pixMin", Number(e.target.value)) },
+          opcoesPix.map(([min, nome]) => h("option", { key: min, value: min }, nome)),
+        ),
+      ),
+      h(
+        Campo,
+        {
+          rotulo: "Endereço do seu site",
+          ajuda:
+            "Igual aparece no navegador, começando com https://. Vai nos links da cliente e é por ele que o Asaas (ou o Mercado Pago) avisa quando o pagamento cai.",
+        },
+        h("input", {
+          style: S2.input,
+          inputMode: "url",
+          autoCapitalize: "none",
+          placeholder: "https://delas-fretes.seu-usuario.workers.dev",
+          value: d.siteUrl,
+          onChange: (e) => mudar("siteUrl", e.target.value),
+        }),
+      ),
+      window.location.protocol === "https:" &&
+        d.siteUrl.trim().replace(/\\/+$/, "") !== window.location.origin &&
+        h(
+          "button",
+          { style: S2.linkRose, onClick: () => mudar("siteUrl", window.location.origin) },
+          "Usar ",
+          window.location.origin,
+        ),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Quem envia (vai na etiqueta)"),
+        h(
+          "p",
+          { style: { ...S2.ajuda, margin: "0 0 4px" } },
+          "O CPF ou CNPJ fica em Conexões, guardado só no servidor.",
+        ),
+        h("label", { style: { ...S2.label, marginTop: 10 } }, "Nome (ou loja)"),
+        h("input", {
+          style: S2.input,
+          value: d.remetente.nome || "",
+          onChange: (e) => mudarRem("nome", e.target.value),
+        }),
+        h("label", { style: S2.label }, "WhatsApp com DDD"),
+        h("input", {
+          style: S2.input,
+          type: "tel",
+          inputMode: "tel",
+          value: d.remetente.telefone || "",
+          onChange: (e) => mudarRem("telefone", e.target.value),
+        }),
+        h("label", { style: S2.label }, "E-mail"),
+        h("input", {
+          style: S2.input,
+          type: "email",
+          inputMode: "email",
+          autoCapitalize: "none",
+          value: d.remetente.email || "",
+          onChange: (e) => mudarRem("email", e.target.value),
+        }),
+        h("label", { style: S2.label }, "CEP"),
+        h("input", {
+          style: S2.input,
+          inputMode: "numeric",
+          value: d.remetente.cep ? mascaraCep(d.remetente.cep) : "",
+          onChange: (e) => mudarRem("cep", mascaraCep(e.target.value)),
+        }),
+        h("label", { style: S2.label }, "Rua"),
+        h("input", {
+          style: S2.input,
+          value: d.remetente.endereco || "",
+          onChange: (e) => mudarRem("endereco", e.target.value),
+        }),
+        h(
+          "div",
+          { style: { display: "flex", gap: 8 } },
+          h(
+            "div",
+            { style: { flex: "0 0 34%" } },
+            h("label", { style: S2.label }, "Número"),
+            h("input", {
+              style: S2.input,
+              value: d.remetente.numero || "",
+              onChange: (e) => mudarRem("numero", e.target.value),
+            }),
+          ),
+          h(
+            "div",
+            { style: { flex: 1, minWidth: 0 } },
+            h("label", { style: S2.label }, "Complemento"),
+            h("input", {
+              style: S2.input,
+              value: d.remetente.complemento || "",
+              onChange: (e) => mudarRem("complemento", e.target.value),
+            }),
+          ),
+        ),
+        h("label", { style: S2.label }, "Bairro"),
+        h("input", {
+          style: S2.input,
+          value: d.remetente.bairro || "",
+          onChange: (e) => mudarRem("bairro", e.target.value),
+        }),
+        h(
+          "div",
+          { style: { display: "flex", gap: 8 } },
+          h(
+            "div",
+            { style: { flex: 1, minWidth: 0 } },
+            h("label", { style: S2.label }, "Cidade"),
+            h("input", {
+              style: S2.input,
+              value: d.remetente.cidade || "",
+              onChange: (e) => mudarRem("cidade", e.target.value),
+            }),
+          ),
+          h(
+            "div",
+            { style: { flex: "0 0 26%" } },
+            h("label", { style: S2.label }, "UF"),
+            h("input", {
+              style: S2.input,
+              maxLength: 2,
+              autoCapitalize: "characters",
+              value: d.remetente.uf || "",
+              onChange: (e) => mudarRem("uf", e.target.value.toUpperCase()),
+            }),
+          ),
+        ),
+        faltaParaEtiqueta.length > 0 &&
+          h("div", { style: S2.caixaAviso }, "Para gerar etiquetas ainda falta: ", faltaParaEtiqueta.join(", "), "."),
+      ),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Padrões do envio"),
+        h("label", { style: { ...S2.label, marginTop: 4 } }, "Valor declarado padrão (R$)"),
+        h("input", {
+          style: S2.input,
+          inputMode: "decimal",
+          value: d.valorDeclaradoPadrao,
+          onChange: (e) => mudar("valorDeclaradoPadrao", e.target.value),
+        }),
+        h("label", { style: S2.label }, "Conteúdo que aparece na etiqueta"),
+        h("input", {
+          style: S2.input,
+          value: d.conteudoPadrao,
+          maxLength: 80,
+          onChange: (e) => mudar("conteudoPadrao", e.target.value),
+        }),
+        h(Interruptor, {
+          ligado: d.naoComercial,
+          onMudar: (v) => mudar("naoComercial", v),
+          titulo: "Enviar como remessa sem nota fiscal",
+          ajuda: "Para vendas de pessoa física (brechó). Desligue se você emite nota.",
+        }),
+        h(Interruptor, {
+          ligado: d.etiquetaPublica,
+          onMudar: (v) => mudar("etiquetaPublica", v),
+          titulo: "Link da etiqueta abre sem entrar no Melhor Envio",
+          ajuda: "Facilita imprimir pelo celular. Quem tiver o link consegue ver a etiqueta, então não compartilhe.",
+        }),
+      ),
+      h(
+        Campo,
+        {
+          rotulo: "Mensagem que acompanha o link",
+          ajuda: "Use {nome} para o nome da cliente e {link} para o endereço do link.",
+        },
+        h("textarea", {
+          style: { ...S2.textarea, height: 110 },
+          value: d.mensagemLink,
+          onChange: (e) => mudar("mensagemLink", e.target.value),
+        }),
+      ),
+      h(
+        "button",
+        { style: { ...S2.linkBtn, paddingLeft: 0 }, onClick: () => mudar("mensagemLink", MENSAGEM_LINK_PADRAO) },
+        "Voltar ao texto original",
+      ),
+      erro && h("p", { style: S2.erro, role: "alert" }, erro),
+      h(BotaoAcao, {
+        estilo: { ...S2.cta, marginTop: 18 },
+        ocupado: salvando,
+        rotulo: "Salvar ajustes",
+        rotuloOcupado: "Salvando…",
+        onClick: salvar,
+      }),
+    );
+  }
+  function Selo({ ok, children }) {
+    return h(
+      "span",
+      {
+        style: {
+          display: "inline-block",
+          fontSize: 12,
+          padding: "3px 9px",
+          borderRadius: 20,
+          background: ok ? t.greenSoft : t.amberSoft,
+          color: ok ? t.green : t.amber,
+        },
+      },
+      children,
+    );
+  }
+  function SheetConexoes({ config, cred, onClose, onCred, onFlash }) {
+    const [status, setStatus] = useState(cred);
+    const [erro, setErro] = useState("");
+    const [ambiente, setAmbiente] = useState(cred ? cred.melhorEnvio.ambiente : "sandbox");
+    const [meToken, setMeToken] = useState("");
+    const [meEmail, setMeEmail] = useState(cred ? cred.melhorEnvio.emailContato || "" : "");
+    const [mpToken, setMpToken] = useState("");
+    const [mpSegredo, setMpSegredo] = useState("");
+    const [asChave, setAsChave] = useState("");
+    const [asToken, setAsToken] = useState("");
+    const [documento, setDocumento] = useState("");
+    const [ocupado, setOcupado] = useState("");
+    const [teste, setTeste] = useState(null);
+    const resultadoRef = useRef(null);
+    useEffect(() => {
+      if (teste && resultadoRef.current && resultadoRef.current.scrollIntoView)
+        resultadoRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, [teste]);
+    useEffect(() => {
+      if (cred) return;
+      chamar("statusCredenciais")
+        .then((s) => {
+          setStatus(s);
+          onCred(s);
+          setAmbiente(s.melhorEnvio.ambiente);
+          setMeEmail(s.melhorEnvio.emailContato || "");
+        })
+        .catch((e) => setErro(e.message));
+    }, []);
+    const webhook = \`\${(config.siteUrl || window.location.origin).replace(/\\/+$/, "")}/api/mp/webhook\`;
+    const me = status && status.melhorEnvio;
+    const mp = status && status.mercadoPago;
+    const as = status && status.asaas;
+    const webhookAsaas = \`\${(config.siteUrl || window.location.origin).replace(/\\/+$/, "")}/api/asaas/webhook\`;
+    const salvar = async () => {
+      const entrada = { melhorEnvio: { ambiente }, mercadoPago: {}, asaas: {} };
+      if (meToken.trim()) entrada.melhorEnvio.token = meToken;
+      if (meEmail.trim()) entrada.melhorEnvio.emailContato = meEmail.trim();
+      if (mpToken.trim()) entrada.mercadoPago.accessToken = mpToken;
+      if (mpSegredo.trim()) entrada.mercadoPago.webhookSecret = mpSegredo;
+      if (asChave.trim()) entrada.asaas.apiKey = asChave;
+      if (asToken.trim()) entrada.asaas.webhookToken = asToken;
+      if (documento.trim()) entrada.remetenteDocumento = documento;
+      const novo = await chamar("salvarCredenciais", entrada);
+      setMeToken("");
+      setMpToken("");
+      setMpSegredo("");
+      setAsChave("");
+      setAsToken("");
+      setDocumento("");
+      setStatus(novo);
+      onCred(novo);
+      return novo;
+    };
+    const rodar = async (qual, fn) => {
+      if (ocupado) return;
+      setOcupado(qual);
+      setErro("");
+      try {
+        await fn();
+      } catch (e) {
+        setErro(e.message);
+      }
+      setOcupado("");
+    };
+    const salvarETestar = () =>
+      rodar("salvar", async () => {
+        await salvar();
+        setTeste(await chamar("testarConexoes"));
+        onFlash("Salvo");
+      });
+    const soTestar = () =>
+      rodar("testar", async () => {
+        setTeste(await chamar("testarConexoes"));
+      });
+    const remover = (chave, aviso) =>
+      rodar("remover", async () => {
+        const novo = await chamar("salvarCredenciais", { remover: [chave] });
+        setStatus(novo);
+        onCred(novo);
+        setTeste(null);
+        onFlash(aviso);
+      });
+    const venceLogo = me && me.expiraEm && me.expiraEm - Date.now() < 7 * 864e5;
+    return h(
+      Folha,
+      { titulo: "Conexões", onClose },
+      h(
+        "p",
+        { style: { ...S2.subtitulo, lineHeight: 1.5 } },
+        "Aqui você liga o Melhor Envio (frete e etiqueta) e o Asaas ou o Mercado Pago (recebimento do pagamento). Os códigos ficam guardados só no servidor: depois de salvar, eles não voltam para a tela.",
+      ),
+      !status && !erro && h("p", { style: S2.ajuda }, "Carregando…"),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Melhor Envio"),
+        me &&
+          h(
+            "div",
+            { style: { marginBottom: 6 } },
+            h(Selo, { ok: me.configurado }, me.configurado ? \`Token salvo \${me.final}\` : "Sem token"),
+            " ",
+            me.expiraEm && h(Selo, { ok: !venceLogo }, "vence em ", new Date(me.expiraEm).toLocaleDateString("pt-BR")),
+          ),
+        venceLogo &&
+          h("div", { style: S2.caixaAviso }, "O token está perto de vencer. Gere outro no Melhor Envio e cole aqui."),
+        me &&
+          me.escoposFaltando &&
+          me.escoposFaltando.length > 0 &&
+          h(
+            "div",
+            { style: S2.caixaErro },
+            "Faltam permissões neste token: ",
+            h("strong", null, me.escoposFaltando.join(", ")),
+            ". Gere um token novo marcando todas.",
+          ),
+        h("label", { style: { ...S2.label, marginTop: 10 } }, "Ambiente"),
+        h(
+          "div",
+          { style: S2.segmento, role: "group", "aria-label": "Ambiente do Melhor Envio" },
+          [
+            ["sandbox", "Teste (sandbox)"],
+            ["producao", "Produção (valendo)"],
+          ].map(([v, nome]) =>
+            h(
+              "button",
+              {
+                key: v,
+                style: { ...S2.segBtn, ...(ambiente === v ? S2.segOn : {}) },
+                onClick: () => setAmbiente(v),
+                "aria-pressed": ambiente === v,
+              },
+              nome,
+            ),
+          ),
+        ),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "Comece no teste: o token do teste só funciona no teste e o de produção só na produção.",
+        ),
+        h(
+          "label",
+          { style: S2.label },
+          "Token de acesso ",
+          me && me.configurado ? "(deixe vazio para manter o atual)" : "",
+        ),
+        h("textarea", {
+          style: { ...S2.textarea, height: 84, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 12 },
+          value: meToken,
+          onChange: (e) => setMeToken(e.target.value),
+          autoComplete: "off",
+          autoCorrect: "off",
+          autoCapitalize: "none",
+          spellCheck: false,
+          placeholder: "Cole o token inteiro",
+        }),
+        h("label", { style: S2.label }, "E-mail de contato do aplicativo"),
+        h("input", {
+          style: S2.input,
+          type: "email",
+          inputMode: "email",
+          autoCapitalize: "none",
+          value: meEmail,
+          onChange: (e) => setMeEmail(e.target.value),
+          placeholder: "o mesmo e-mail do cadastro no Melhor Envio",
+        }),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "Permissões que o token precisa ter: ",
+          status
+            ? status.escoposNecessarios.join(", ")
+            : "shipping-calculate, cart-read, cart-write, shipping-checkout, shipping-generate, shipping-print, shipping-tracking, orders-read",
+          ". Para gerar etiqueta, ainda é preciso ter saldo na carteira do Melhor Envio.",
+        ),
+        me &&
+          me.configurado &&
+          h(
+            "button",
+            {
+              style: { ...S2.linkBtn, paddingLeft: 0, color: t.rose },
+              onClick: () => remover("melhorEnvioToken", "Token do Melhor Envio removido"),
+            },
+            "Remover o token salvo",
+          ),
+      ),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Asaas (Pix, crédito e débito)"),
+        as &&
+          h(
+            "div",
+            { style: { marginBottom: 6 } },
+            h(Selo, { ok: as.configurado }, as.configurado ? \`Chave salva \${as.final}\` : "Sem chave"),
+            " ",
+            as.configurado &&
+              h(Selo, { ok: as.ambiente === "producao" }, as.ambiente === "producao" ? "produção" : "teste (sandbox)"),
+            " ",
+            h(
+              Selo,
+              { ok: as.webhookConfigurado },
+              as.webhookConfigurado ? "aviso automático ligado" : "sem aviso automático",
+            ),
+          ),
+        as &&
+          as.provedorAtivo !== "asaas" &&
+          h("div", { style: S2.caixaAviso }, "O Asaas está salvo, mas o provedor ativo em Ajustes é o Mercado Pago."),
+        h(
+          "label",
+          { style: { ...S2.label, marginTop: 10 } },
+          "Chave da API ",
+          as && as.configurado ? "(deixe vazio para manter a atual)" : "",
+        ),
+        h("input", {
+          style: S2.input,
+          type: "password",
+          autoComplete: "new-password",
+          autoCapitalize: "none",
+          spellCheck: false,
+          value: asChave,
+          onChange: (e) => setAsChave(e.target.value),
+          placeholder: "$aact_prod_… ou $aact_hmlg_…",
+        }),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "No Asaas: Menu do perfil → Integrações → Chaves de API → gerar chave. A chave que começa com $aact_hmlg_ é do teste (sandbox) e a $aact_prod_ é a valendo; o ambiente é reconhecido pela própria chave.",
+        ),
+        h("label", { style: S2.label }, "Token do aviso automático (webhook)"),
+        h("input", {
+          style: S2.input,
+          type: "password",
+          autoComplete: "new-password",
+          autoCapitalize: "none",
+          spellCheck: false,
+          value: asToken,
+          onChange: (e) => setAsToken(e.target.value),
+          placeholder: "Invente uma frase de 32+ letras e números, sem espaços",
+        }),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "No Asaas, em Integrações → Webhooks, crie um webhook com este endereço, versão da API v3, e cole nele o mesmo token que você digitou acima. Marque os eventos de cobrança (Pagamento confirmado/recebido, estornado, excluído):",
+        ),
+        h(LinhaCopiavel, {
+          texto: webhookAsaas,
+          onCopiado: (ok) => onFlash(ok ? "Endereço copiado" : "Não consegui copiar"),
+        }),
+        as &&
+          as.configurado &&
+          h(
+            "button",
+            {
+              style: { ...S2.linkBtn, paddingLeft: 0, color: t.rose },
+              onClick: () => remover("asaasChave", "Chave do Asaas removida"),
+            },
+            "Remover a chave salva",
+          ),
+        as &&
+          as.webhookConfigurado &&
+          h(
+            "button",
+            {
+              style: { ...S2.linkBtn, paddingLeft: 0, color: t.rose },
+              onClick: () => remover("asaasWebhook", "Token do aviso removido"),
+            },
+            "Remover o token do aviso",
+          ),
+      ),
+      h(
+        "div",
+        { style: S2.bloco },
+        h("p", { style: S2.blocoTitulo }, "Mercado Pago (alternativa)"),
+        mp &&
+          h(
+            "div",
+            { style: { marginBottom: 6 } },
+            h(Selo, { ok: mp.configurado }, mp.configurado ? \`Credencial salva \${mp.final}\` : "Sem credencial"),
+            " ",
+            mp.configurado && h(Selo, { ok: mp.producao }, mp.producao ? "produção" : "teste"),
+            " ",
+            h(
+              Selo,
+              { ok: mp.webhookConfigurado },
+              mp.webhookConfigurado ? "aviso automático ligado" : "sem aviso automático",
+            ),
+          ),
+        h(
+          "label",
+          { style: { ...S2.label, marginTop: 10 } },
+          "Access Token ",
+          mp && mp.configurado ? "(deixe vazio para manter o atual)" : "",
+        ),
+        h("input", {
+          style: S2.input,
+          type: "password",
+          autoComplete: "new-password",
+          autoCapitalize: "none",
+          spellCheck: false,
+          value: mpToken,
+          onChange: (e) => setMpToken(e.target.value),
+          placeholder: "APP_USR-…",
+        }),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "Fica em Mercado Pago → Suas integrações → sua aplicação → Credenciais de produção. Sua conta precisa ter uma chave Pix cadastrada.",
+        ),
+        h("label", { style: S2.label }, "Assinatura secreta do aviso (webhook)"),
+        h("input", {
+          style: S2.input,
+          type: "password",
+          autoComplete: "new-password",
+          autoCapitalize: "none",
+          spellCheck: false,
+          value: mpSegredo,
+          onChange: (e) => setMpSegredo(e.target.value),
+          placeholder: "Cole aqui a assinatura secreta",
+        }),
+        h(
+          "p",
+          { style: S2.ajuda },
+          "No Mercado Pago, em Webhooks, coloque este endereço na URL de produção e marque o evento “Pagamentos”. Depois copie a assinatura secreta que ele mostrar:",
+        ),
+        h(LinhaCopiavel, {
+          texto: webhook,
+          onCopiado: (ok) => onFlash(ok ? "Endereço copiado" : "Não consegui copiar"),
+        }),
+        !config.siteUrl &&
+          h(
+            "p",
+            { style: S2.ajuda },
+            "Dica: preencha “Endereço do seu site” em Ajustes para este endereço ficar definitivo.",
+          ),
+        mp &&
+          mp.webhookConfigurado &&
+          h(
+            "button",
+            {
+              style: { ...S2.linkBtn, paddingLeft: 0, color: t.rose },
+              onClick: () => remover("mercadoPagoWebhook", "Assinatura removida"),
+            },
+            "Remover a assinatura salva",
+          ),
+`,
+  },
+};
